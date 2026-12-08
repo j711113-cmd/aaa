@@ -14,7 +14,7 @@ db.pragma("foreign_keys = ON");
 db.exec(`
   CREATE TABLE IF NOT EXISTS patients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    patient_name TEXT NOT NULL,
+    patient_name TEXT NOT NOT NULL,
     guardian_name TEXT NOT NULL,
     guardian_phone TEXT NOT NULL,
     guardian_relation TEXT NOT NULL,
@@ -25,6 +25,7 @@ db.exec(`
     status TEXT NOT NULL DEFAULT '활성',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
   CREATE TABLE IF NOT EXISTS caregivers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -36,6 +37,7 @@ db.exec(`
     status TEXT NOT NULL DEFAULT '활성',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
   CREATE TABLE IF NOT EXISTS availability (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     caregiver_id INTEGER NOT NULL REFERENCES caregivers(id) ON DELETE CASCADE,
@@ -44,6 +46,22 @@ db.exec(`
     end_time TEXT NOT NULL,
     UNIQUE(caregiver_id, weekday)
   );
+
+  CREATE TABLE IF NOT EXISTS assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+    caregiver_id INTEGER NOT NULL REFERENCES caregivers(id) ON DELETE CASCADE,
+    work_date TEXT NOT NULL,
+    start_time TEXT NOT NULL,
+    end_time TEXT NOT NULL,
+    work_type TEXT NOT NOT NULL DEFAULT '주간',
+    memo TEXT NOT NOT NULL DEFAULT '',
+    status TEXT NOT NOT NULL DEFAULT '예정',
+    created_at TEXT NOT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_assignments_date ON assignments(work_date);
+  CREATE INDEX IF NOT EXISTS idx_assignments_caregiver ON assignments(caregiver_id, work_date);
 `);
 
 export default db;
