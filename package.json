@@ -1,12 +1,17 @@
 {
-  "name": "aaa",
+  "name": "care-management",
   "version": "0.1.0",
   "private": true,
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "electron:dev": "ELECTRON_START_URL=http://localhost:3000 electron .",
+    "dist": "npm run build && electron-builder --win portable",
+    "dist:x64": "npm run build && electron-builder --win portable --x64",
+    "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
     "better-sqlite3": "^12.5.0",
@@ -19,7 +24,48 @@
     "@types/node": "^22.10.2",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "kr.dolbom.partner",
+    "productName": "돌봄파트너",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      ".next/standalone/**/*",
+      ".next/static/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "standalone",
+        "filter": ["**/*"]
+      }
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/better-sqlite3/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "돌봄파트너-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "돌봄파트너-${version}.exe",
+      "unpackDirName": "돌봄파트너"
+    }
   }
 }
